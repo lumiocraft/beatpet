@@ -1,0 +1,98 @@
+<p align="center">
+  <img src="assets/demo.gif" alt="Lumio BeatPet: cute pets dancing to music" width="420">
+</p>
+
+<h1 align="center">Lumio BeatPet</h1>
+
+<p align="center">
+  Cute little pets that dance to whatever music you are playing.<br>
+  Five characters, a band of up to three, six dances. Light on CPU, no account, no network. Windows 10 and 11. Free and open source (MIT).
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><b>Download for Windows</b></a>
+  &nbsp;|&nbsp;
+  <a href="#use-it">Use it</a>
+  &nbsp;|&nbsp;
+  <a href="#build-it-yourself">Build it yourself</a>
+</p>
+
+---
+
+## What it does
+
+- Play any music (Spotify, YouTube, a game, anything that comes out of your speakers). The pet puts on its headphones and dances on the beat.
+- It finds the tempo by itself and stays in time. Hits and drops make it jump higher and spit out hearts and notes.
+- Stop the music and the pet calms down, then falls asleep. Start again and it wakes up and dances.
+- Pick your pet: **Cat, Bunny, Panda, Robot, Ghost**. Pick **Solo, Duo or Trio** for a little band where everyone does a different move.
+- Six dances: **Bounce, Sway, Wave, Spin, Headbang, Disco**, or "Surprise me" to switch every 16 beats.
+- Click a pet to make it cheer. Drag it anywhere. It remembers where you left it.
+
+<p align="center"><img src="assets/pets.png" alt="Cat, Bunny, Panda, Robot and Ghost" width="760"></p>
+
+## Made to stay out of your way
+
+Desktop pets are often loved and then closed because they cover games, videos and work. BeatPet fixes the usual problems:
+
+- **Hides by itself in full-screen games, videos and presentations** and comes back when you leave them (menu: "Hide in full-screen games and videos", on by default).
+- **Click-through mode**: the pets ignore the mouse completely, so they can never block a click.
+- **Pause** from the tray menu, or **Quit** any time.
+- Tiny, Small, Medium and Large sizes.
+- Idle cost is close to zero: it checks the volume about 10 times a second when nothing plays, and 60 times a second while dancing.
+- No machine learning models, no big downloads. The exe is about 3 MB.
+
+## Install
+
+1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.0.0-windows-x64.zip`.
+2. Unzip it anywhere and double-click `lumio-beatpet.exe`.
+3. The pet appears at the bottom right and a small cat icon appears in the tray.
+
+No installer, no admin rights, no background services, no network access.
+
+> Windows SmartScreen may say "Windows protected your PC" because the file is new and not code-signed. Choose **More info**, then **Run anyway**. Or [build it yourself](#build-it-yourself).
+
+## Use it
+
+| Action | What happens |
+| --- | --- |
+| Play music | The pets dance |
+| Click a pet | It cheers |
+| Drag a pet | Moves it, position is saved |
+| Right-click a pet or the tray icon | Menu: Pause, Pet, Crew, Dance, Size, Hide in full-screen, Click-through, Start with Windows, Quit |
+
+Command line (all optional): `lumio-beatpet.exe --scale 1.4` picks a size for this run, `--export-gif x.gif` writes a demo animation, `--export-sheet x.png` writes a picture of all pets, `--version` prints the version.
+
+Settings live in `%AppData%\Lumio\BeatPet\config.json`.
+
+## Privacy
+
+BeatPet does **not** record or analyse your audio. It asks Windows for one number, the current peak volume of your default speakers (the Windows audio meter, `IAudioMeterInformation`), and turns the ups and downs of that number into beats. It never reads the sound itself and never opens a microphone. There is no network code in the app. The audio code is in [`internal/overlay/audio_windows.go`](internal/overlay/audio_windows.go) and the beat finder is in [`internal/beat/detector.go`](internal/beat/detector.go).
+
+## How the beat detection works
+
+Peak volume is sampled at 60 Hz. A fast and a slow smoothing of it are compared: when the fast one jumps clearly above the slow one, that is a beat. Gaps between beats are folded into 70 to 170 BPM and the most common one wins, so one stray hit does not break the tempo. Between beats the dance keeps going at that tempo and each new beat nudges it back into phase. It works best on music with a clear pulse (pop, dance, hip hop, rock). Soft ambient music gives a calm sway instead of a strong beat. Everything is covered by unit tests in `internal/beat`.
+
+Because it measures the output level, a very low system volume gives a weak signal. Turn the music up a little if the pet looks sleepy.
+
+## Testing and honest limits
+
+- Unit tests cover tempo lock at 80 to 140 BPM, silence, steady tones, and every pet and dance.
+- CI runs `lumio-beatpet.exe --selftest` on a real Windows runner: it opens the real transparent window, feeds it a synthetic beat, cycles every pet, a trio and a dance, and checks that pixels were painted.
+- The runner has no speakers, so the live audio meter has been exercised only on paper and in the self-test log, not with real music on a real PC with several monitors. If something is off on your machine, please open an issue.
+- The pictures in this README are drawn by the same renderer the app uses, not screen captures.
+
+## Build it yourself
+
+You need [Go](https://go.dev/dl/) 1.22 or newer.
+
+```
+go test ./internal/...
+sh build.sh          # Linux, macOS, Git Bash
+./build.ps1          # Windows PowerShell
+```
+
+The result is `dist/LumioBeatPet-1.0.0-windows-x64.zip`. Pure Go, no cgo.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The pets and the code are original; see [NOTICE.md](NOTICE.md).

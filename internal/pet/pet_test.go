@@ -1,0 +1,66 @@
+package pet
+
+import (
+	"math"
+	"testing"
+
+	"github.com/botyoiu852/lumio-beatpet/internal/beat"
+)
+
+func TestRenderAllKinds(t *testing.T) {
+	for k := Kind(0); k < NumKinds; k++ {
+		m := NewModel(1, k)
+		r := NewRenderer(1, 1)
+		for i := 0; i < 90; i++ {
+			m.Update(1.0/30, beat.Output{Level: 0.8, Playing: true, Beat: i%15 == 0, Strong: i%30 == 0, BPM: 120})
+		}
+		img := r.Render(m.Scene())
+		n := 0
+		for i := 3; i < len(img.Pix); i += 4 {
+			if img.Pix[i] > 0 {
+				n++
+			}
+		}
+		if n < 5000 {
+			t.Errorf("%s: only %d visible pixels", Names[k], n)
+		}
+	}
+}
+
+func TestAllStylesMoveAndStayBounded(t *testing.T) {
+	for s := Style(0); s < NumStyles; s++ {
+		m := NewModel(2, Cat, Bunny, Panda)
+		m.Style = s
+		maxJ, minTurn := 0.0, 1.0
+		for i := 0; i < 600; i++ {
+			m.Update(1.0/60, beat.Output{Level: 0.9, Playing: true, Beat: i%30 == 0, BPM: 120})
+			for _, p := range m.Scene().Poses {
+				if math.IsNaN(p.Jump) || math.IsNaN(p.Lean) || math.IsNaN(p.Turn) {
+					t.Fatalf("%s: NaN pose", StyleNames[s])
+				}
+				maxJ = math.Max(maxJ, p.Jump)
+				minTurn = math.Min(minTurn, math.Abs(p.Turn))
+				if p.Jump > 40 || math.Abs(p.Lean) > 0.5 {
+					t.Fatalf("%s: runaway pose %+v", StyleNames[s], p)
+				}
+			}
+		}
+		if s != Headbang && s != Sway && maxJ < 3 {
+			t.Errorf("%s never left the floor", StyleNames[s])
+		}
+	}
+}
+
+func TestSleepsInSilence(t *testing.T) {
+	m := NewModel(3, Ghost)
+	for i := 0; i < 60*20; i++ {
+		m.Update(1.0/60, beat.Output{Playing: false})
+	}
+	if !m.Asleep() || !m.Scene().Poses[0].Sleeping {
+		t.Fatal("pets should be asleep after 20 s of silence")
+	}
+	m.Update(1.0/60, beat.Output{Playing: true, Level: 0.6})
+	if m.Asleep() && m.sleepy > 0.99 {
+		t.Fatal("music should wake them")
+	}
+}

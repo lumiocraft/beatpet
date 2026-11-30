@@ -104,12 +104,12 @@ func NewModel(seed int64, kinds ...Kind) *Model {
 	if len(kinds) == 0 {
 		kinds = []Kind{Cat}
 	}
-	m := &Model{rng: rand.New(rand.NewSource(seed)), Kinds: kinds, Style: Auto, blinkIn: 2.5, blinkT: -1, bpm: 110}
+	m := &Model{rng: rand.New(rand.NewSource(seed)), Kinds: validKinds(kinds), Style: Auto, blinkIn: 2.5, blinkT: -1, bpm: 110}
 	return m
 }
 
 // SetCrew changes the characters.
-func (m *Model) SetCrew(kinds ...Kind) { m.Kinds = kinds }
+func (m *Model) SetCrew(kinds ...Kind) { m.Kinds = validKinds(kinds) }
 
 // Pet makes the pets do a happy hop (clicked).
 func (m *Model) Pet() { m.petT = 0.9; m.glow = 1; m.spawn(2, 2) }
@@ -140,6 +140,20 @@ func (m *Model) spawn(n, shape int) {
 
 // Update advances the animation dt seconds with the latest detector output.
 func (m *Model) Update(dt float64, in beat.Output) {
+	if dt <= 0 || math.IsNaN(dt) || math.IsInf(dt, 0) {
+		return
+	}
+	if dt > 1 {
+		dt = 1
+	}
+	if math.IsNaN(in.Level) || math.IsInf(in.Level, 0) {
+		in.Level = 0
+	}
+	in.Level = math.Max(0, math.Min(1, in.Level))
+	if math.IsNaN(in.BPM) || math.IsInf(in.BPM, 0) || in.BPM < 0 || in.BPM > 300 {
+		in.BPM = 0
+	}
+
 	m.t += dt
 	if in.BPM > 0 {
 		m.bpm = in.BPM
@@ -353,4 +367,21 @@ func CalmScene(sc Scene) Scene {
 		p.Turn = 1
 	}
 	return sc
+}
+
+// validKinds owns its copy so callers cannot mutate a live model's crew.
+func validKinds(in []Kind) []Kind {
+	if len(in) == 0 {
+		return []Kind{Cat}
+	}
+	if len(in) > 16 {
+		in = in[:16]
+	}
+	out := append([]Kind(nil), in...)
+	for i, k := range out {
+		if k < 0 || k >= NumKinds {
+			out[i] = Cat
+		}
+	}
+	return out
 }

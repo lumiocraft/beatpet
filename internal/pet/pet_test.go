@@ -90,3 +90,45 @@ func TestCalmScene(t *testing.T) {
 		}
 	}
 }
+
+func TestOwnedAndValidatedCrew(t *testing.T) {
+	k := []Kind{0, Kind(999), Kind(-1)}
+	m := NewModel(1, k...)
+	k[0] = Kind(999)
+	for _, x := range m.Kinds {
+		if x < 0 || x >= NumKinds {
+			t.Fatal("invalid kind")
+		}
+	}
+	m.SetCrew()
+	if len(m.Kinds) != 1 {
+		t.Fatal("empty crew")
+	}
+	m.SetCrew(Kind(-2))
+	if m.Kinds[0] != 0 {
+		t.Fatal("invalid crew not fixed")
+	}
+}
+func TestInvalidModelInput(t *testing.T) {
+	m := NewModel(1, 0)
+	for _, dt := range []float64{math.NaN(), math.Inf(1), -2, 0} {
+		m.Update(dt, beat.Output{Level: math.NaN(), BPM: math.Inf(1)})
+	}
+	m.Update(.1, beat.Output{Level: math.NaN(), BPM: math.Inf(1), Playing: true})
+	sc := m.Scene()
+	r := NewRenderer(1, 1)
+	if r.Render(sc) == nil {
+		t.Fatal("no image")
+	}
+	if math.IsNaN(m.energy) || math.IsNaN(m.phase) {
+		t.Fatal("model poisoned")
+	}
+}
+func TestRendererScaleBounds(t *testing.T) {
+	for _, v := range []float64{math.NaN(), math.Inf(1), -3, 1e9} {
+		r := NewRenderer(1, v)
+		if r.W < 1 || r.W > PetW*4 || r.H < 1 || r.H > PetH*4 {
+			t.Fatal("unbounded renderer")
+		}
+	}
+}

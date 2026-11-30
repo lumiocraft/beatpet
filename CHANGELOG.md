@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.1
+
+- Copy and validate crew selections so callers cannot corrupt active models.
+- Bound preview renderer sizes and reject non-finite model inputs.
+- Regression tests cover empty/invalid crews and invalid preview scales.
+
+
 ## 1.4.0
 
 - Four response levels without changing system audio volume.

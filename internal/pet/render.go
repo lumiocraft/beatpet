@@ -59,6 +59,15 @@ type Renderer struct {
 
 // NewRenderer makes a renderer for n pets at the given scale (1.0 = 170x200 px per pet).
 func NewRenderer(n int, scale float64) *Renderer {
+	if n > 16 {
+		n = 16
+	}
+	if math.IsNaN(scale) || math.IsInf(scale, 0) {
+		scale = 1
+	}
+	if scale > 4 {
+		scale = 4
+	}
 	if n < 1 {
 		n = 1
 	}

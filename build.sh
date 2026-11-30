@@ -5,5 +5,5 @@ VERSION="${1:-1.0.0}"
 mkdir -p dist
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w -H=windowsgui -X main.version=$VERSION" -o dist/lumio-beatpet.exe .
 cp LICENSE README.md dist/
-(cd dist && zip -q "LumioBeatPet-$VERSION-windows-x64.zip" lumio-beatpet.exe LICENSE README.md)
-echo "built dist/LumioBeatPet-$VERSION-windows-x64.zip"
+(cd dist && zip -q "LumioBeatPet-$VERSION-windows-amd64.zip" lumio-beatpet.exe LICENSE README.md)
+echo "built dist/LumioBeatPet-$VERSION-windows-amd64.zip"

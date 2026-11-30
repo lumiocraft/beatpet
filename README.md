@@ -43,7 +43,7 @@ Desktop pets are often loved and then closed because they cover games, videos an
 
 ## Install
 
-1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.0.0-windows-x64.zip`.
+1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.0.0-windows-amd64.zip`.
 2. Unzip it anywhere and double-click `lumio-beatpet.exe`.
 3. The pet appears at the bottom right and a small cat icon appears in the tray.
 
@@ -91,7 +91,7 @@ sh build.sh          # Linux, macOS, Git Bash
 ./build.ps1          # Windows PowerShell
 ```
 
-The result is `dist/LumioBeatPet-1.0.0-windows-x64.zip`. Pure Go, no cgo.
+The result is `dist/LumioBeatPet-1.0.0-windows-amd64.zip`. Pure Go, no cgo.
 
 ## License
 

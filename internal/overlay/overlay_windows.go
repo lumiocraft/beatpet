@@ -208,6 +208,8 @@ type notifyIconData struct {
 // Extra menu ids.
 const (
 	idFullscreen = 5
+	idDemo       = 7
+	idResetPos   = 8
 	idLock       = 6
 	idKindBase   = 20
 	idCrewBase   = 30
@@ -226,6 +228,7 @@ type Config struct {
 	Crew       int  // 1..3 pets
 	Style      int  // 0 = change dance automatically, 1.. = one fixed dance
 	KeepInGame bool // true = do NOT hide in full-screen apps
+	Demo       bool // animate to an internal synthetic beat, without reading audio
 	Lock       bool // click-through: the pets ignore the mouse
 }
 
@@ -571,6 +574,8 @@ func (a *app) tick() {
 		dt = 0.016
 	case a.paused || a.hidden:
 		peak = 0
+	case a.cfg.Demo:
+		peak = synth(float64(now.UnixNano()%int64(time.Hour)) / 1e9)
 	default:
 		peak = a.meter.Peak()
 	}
@@ -584,7 +589,7 @@ func (a *app) tick() {
 		return
 	}
 	iv := a.model.IntervalMS()
-	if a.hidden {
+	if a.hidden || a.paused {
 		iv = 500
 	} else if iv > 50 {
 		iv = 50 // keep listening so the first beat is not missed
@@ -613,6 +618,13 @@ func (a *app) selfStep() {
 	case a.ticks >= 340 && a.ticks < 460 && a.ticks%20 == 0:
 		a.cfg.Style = (a.ticks-340)/20 + 1
 		a.applyStyle()
+	case a.ticks == 465:
+		a.command(idDemo)
+		if !a.cfg.Demo {
+			a.failure = "demo toggle failed"
+		}
+		a.command(idDemo)
+		a.command(idResetPos)
 	case a.ticks == 480:
 		// Is the window really on screen with something painted in it?
 		n := 0
@@ -729,6 +741,7 @@ func (a *app) showMenu() {
 	add(menu, mfString|mfGrayed, 0, "Lumio BeatPet "+a.version)
 	add(menu, mfSeparator, 0, "")
 	add(menu, chk(a.paused), idPause, "Pause (pets stop listening)")
+	add(menu, chk(a.cfg.Demo), idDemo, "Demo mode (no audio device needed)")
 	sub("Pet", func(m uintptr) {
 		for k := 0; k < int(pet.NumKinds); k++ {
 			add(m, chk(a.cfg.Kind == k), uintptr(idKindBase+k), pet.Names[k])
@@ -754,6 +767,7 @@ func (a *app) showMenu() {
 	add(menu, chk(!a.cfg.KeepInGame), idFullscreen, "Hide in full-screen games and videos")
 	add(menu, chk(a.cfg.Lock), idLock, "Click-through (pets ignore the mouse)")
 	add(menu, chk(a.autorunOn()), idAutorun, "Start with Windows")
+	add(menu, mfString, idResetPos, "Bring back to this screen")
 	add(menu, mfString, idGitHub, "Lumio on GitHub")
 	add(menu, mfSeparator, 0, "")
 	add(menu, mfString, idQuit, "Quit")
@@ -771,6 +785,18 @@ func (a *app) showMenu() {
 
 func (a *app) command(id int) {
 	switch {
+	case id == idDemo:
+		a.cfg.Demo = !a.cfg.Demo
+		a.det.Reset()
+		a.meter.Close()
+		a.saveConfig()
+	case id == idResetPos:
+		a.cfg.Set = false
+		a.placeInitial()
+		var rr rect
+		pGetWindowRect.Call(a.hwnd, uintptr(unsafe.Pointer(&rr)))
+		a.cfg.X, a.cfg.Y, a.cfg.Set = rr.Left, rr.Top, true
+		a.saveConfig()
 	case id == idPause:
 		a.paused = !a.paused
 	case id == idAutorun:

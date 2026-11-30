@@ -43,7 +43,7 @@ Desktop pets are often loved and then closed because they cover games, videos an
 
 ## Install
 
-1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.1.1-windows-amd64.zip`.
+1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.2.0-windows-amd64.zip`.
 2. Unzip it anywhere and double-click `lumio-beatpet.exe`.
 3. The pet appears at the bottom right and a small cat icon appears in the tray.
 
@@ -83,7 +83,7 @@ Because it measures the output level, a very low system volume gives a weak sign
 
 ## Build it yourself
 
-You need [Go](https://go.dev/dl/) 1.22 or newer.
+You need [Go](https://go.dev/dl/) 1.26.6 or newer.
 
 ```
 go test ./internal/...
@@ -91,8 +91,14 @@ sh build.sh          # Linux, macOS, Git Bash
 ./build.ps1          # Windows PowerShell
 ```
 
-The result is `dist/LumioBeatPet-1.1.1-windows-amd64.zip`. Pure Go, no cgo.
+The result is `dist/LumioBeatPet-1.2.0-windows-amd64.zip`. Pure Go, no cgo.
 
 ## License
 
 MIT, see [LICENSE](LICENSE). The pets and the code are original; see [NOTICE.md](NOTICE.md).
+
+## Demo mode and lost windows
+
+Use **Demo mode** in the tray menu for a synthetic rhythm with no audio device. It does not listen to speakers in this mode. Pause still stops the audio meter and drops the update rate. The animation continues toward its quiet/resting pose, rather than freezing a frame.
+
+**Bring back to this screen** restores the toy to the primary work area if a monitor was disconnected or it went off-screen. Switch click-through off through the tray if you want to drag it again. These controls do not change your audio settings.

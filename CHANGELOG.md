@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0
+
+- Synthetic demo mode: enjoy the toy without speakers or an audio device.
+- Bring the overlay back to the primary work area from the tray.
+- Lower the timer rate while paused.
+- Include full third-party license notices in release ZIPs.
+- Expand Bloom Windows selftest to every mood.
+- Correct the linked Go requirement to 1.26.6.
+
+
 ## 1.1.1
 
 - Fix returning from hidden state when fullscreen hiding is switched off.

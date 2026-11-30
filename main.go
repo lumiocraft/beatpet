@@ -13,7 +13,7 @@ import (
 	"github.com/botyoiu852/lumio-beatpet/internal/pet"
 )
 
-var version = "1.1.1"
+var version = "1.2.0"
 
 func main() {
 	var (

@@ -43,7 +43,7 @@ Desktop pets are often loved and then closed because they cover games, videos an
 
 ## Install
 
-1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.4.1-windows-amd64.zip`.
+1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.5.0-windows-amd64.zip`.
 2. Unzip it anywhere and double-click `lumio-beatpet.exe`.
 3. The pet appears at the bottom right and a small cat icon appears in the tray.
 
@@ -91,7 +91,7 @@ sh build.sh          # Linux, macOS, Git Bash
 ./build.ps1          # Windows PowerShell
 ```
 
-The result is `dist/LumioBeatPet-1.4.1-windows-amd64.zip`. Pure Go, no cgo.
+The result is `dist/LumioBeatPet-1.5.0-windows-amd64.zip`. Pure Go, no cgo.
 
 ## License
 
@@ -112,3 +112,9 @@ CI uploads a real Windows desktop screenshot and selftest logs as `windows-overl
 ## Response level and audio status
 
 The tray menu shows whether the speaker meter is connected, paused, waiting for a device, or in demo mode. If your output is quiet, try **Response level > Boosted** or **Extra**. **Gentle** damps the input. This only changes the toy's internal response, never system volume, audio routing or microphone access. It is not a musical beat tracker: dense or irregular music can still give half/double tempo or missed beats.
+
+## Film a music streak
+
+Open **Portrait filming stage (9:16)** in the tray menu. Choose pastel, dark, green-screen or transparent, then capture the 360x640 window with your screen recorder or camera. The stage has no buttons, title bar or tray icon inside it. Right-click or use the system tray for controls outside the shot. It does not record or upload video. Transparent capture depends on your recording app; use green-screen/chroma key when it cannot capture window alpha.
+
+The optional captions switch between VIBE CHECK, BEAT DROP and QUIET VIBES. The combo counts detected beats and resets after three seconds without a detected beat, not a daily streak or a scoring guarantee. Choose a different character/plant, dance/mood or crew for a different look. Demo mode is available if you want to test framing before playing music.

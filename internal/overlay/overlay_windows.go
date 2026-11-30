@@ -208,6 +208,8 @@ type notifyIconData struct {
 // Extra menu ids.
 const (
 	idFullscreen = 5
+	idStageBase  = 80
+	idCaptions   = 90
 	idGainBase   = 60
 	idCalm       = 9
 	idConfetti   = 14
@@ -224,6 +226,8 @@ const (
 
 // Config is stored in %AppData%\Lumio\BeatPet\config.json.
 type Config struct {
+	Stage      int
+	NoCaptions bool
 	X, Y       int32
 	Scale      float64
 	Set        bool
@@ -244,6 +248,8 @@ var sizes = []struct {
 }{{"Tiny", 0.6}, {"Small", 0.8}, {"Medium", 1.0}, {"Large", 1.4}}
 
 type app struct {
+	combo    int
+	comboAt  time.Time
 	version  string
 	hwnd     uintptr
 	cfg      Config
@@ -297,6 +303,9 @@ func (a *app) loadConfig() {
 	}
 	if a.cfg.Kind < 0 || a.cfg.Kind >= int(pet.NumKinds) {
 		a.cfg.Kind = 0
+	}
+	if a.cfg.Stage < 0 || a.cfg.Stage > 4 {
+		a.cfg.Stage = 0
 	}
 	if a.cfg.Gain < 0 || a.cfg.Gain > 3 {
 		a.cfg.Gain = 0
@@ -369,7 +378,7 @@ func Run(version string, scale float64, selftest bool) error {
 	}
 	a.model = pet.NewModel(time.Now().UnixNano(), a.crew()...)
 	a.applyStyle()
-	a.rend = pet.NewRenderer(a.cfg.Crew, a.cfg.Scale)
+	a.rend = a.newRenderer()
 	a.taskbar = uint32(a.regMsg("TaskbarCreated"))
 
 	inst, _, _ := pGetModuleHandle.Call(0)
@@ -597,6 +606,17 @@ func (a *app) tick() {
 	}
 	peak *= []float64{1, .55, 1.6, 2.4}[a.cfg.Gain]
 	out := a.det.Feed(peak, dt)
+	if out.Beat {
+		a.combo++
+		if a.combo > 99999 {
+			a.combo = 99999
+		}
+		a.comboAt = now
+	}
+	if now.Sub(a.comboAt) > 3*time.Second {
+		a.combo = 0
+	}
+	a.rend.Combo = a.combo
 	a.model.Update(dt, out)
 	if !a.hidden {
 		a.draw()
@@ -628,6 +648,9 @@ func (a *app) selfStep() {
 	switch {
 	case a.ticks%35 == 0 && a.ticks <= 245:
 		a.cfg.Kind = (a.cfg.Kind + 1) % int(pet.NumKinds)
+		a.rebuild()
+	case a.ticks == 180:
+		a.cfg.Stage = 1
 		a.rebuild()
 	case a.ticks == 330:
 		a.cfg.Crew = 3
@@ -794,6 +817,12 @@ func (a *app) showMenu() {
 			add(m, chk(a.cfg.Style == s+1), uintptr(idStyleBase+1+s), pet.StyleNames[s])
 		}
 	})
+	sub("Portrait filming stage (9:16)", func(m uintptr) {
+		for i, n := range []string{"Off, desktop overlay", "Pastel background", "Dark background", "Green screen", "Transparent"} {
+			add(m, chk(a.cfg.Stage == i), uintptr(idStageBase+i), n)
+		}
+		add(m, chk(!a.cfg.NoCaptions), idCaptions, "Beat captions and combo counter")
+	})
 	sub("Response level", func(m uintptr) {
 		for i, n := range []string{"Normal", "Gentle", "Boosted", "Extra"} {
 			add(m, chk(a.cfg.Gain == i), uintptr(idGainBase+i), n)
@@ -826,6 +855,12 @@ func (a *app) showMenu() {
 
 func (a *app) command(id int) {
 	switch {
+	case id == idCaptions:
+		a.cfg.NoCaptions = !a.cfg.NoCaptions
+		a.rebuild()
+	case id >= idStageBase && id < idStageBase+5:
+		a.cfg.Stage = id - idStageBase
+		a.rebuild()
 	case id >= idGainBase && id < idGainBase+4:
 		a.cfg.Gain = id - idGainBase
 		a.det.Reset()
@@ -894,7 +929,7 @@ func (a *app) rebuild() {
 	var r rect
 	pGetWindowRect.Call(a.hwnd, uintptr(unsafe.Pointer(&r)))
 	oldW, oldH := int32(a.rend.W), int32(a.rend.H)
-	a.rend = pet.NewRenderer(a.cfg.Crew, a.cfg.Scale)
+	a.rend = a.newRenderer()
 	a.model.SetCrew(a.crew()...)
 	if err := a.makeSurface(); err != nil {
 		a.failure = err.Error()
@@ -957,4 +992,11 @@ func makeIcon(img *image.RGBA) uintptr {
 	pDeleteObject.Call(color)
 	pDeleteObject.Call(mask)
 	return icon
+}
+
+func (a *app) newRenderer() *pet.Renderer {
+	if a.cfg.Stage > 0 {
+		return pet.NewStageRenderer(a.cfg.Crew, a.cfg.Stage, !a.cfg.NoCaptions)
+	}
+	return pet.NewRenderer(a.cfg.Crew, a.cfg.Scale)
 }

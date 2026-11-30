@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.0
+
+- Clean 360x640 portrait filming stage with pastel, dark, green-screen and transparent backgrounds.
+- Optional beat captions and a music combo counter, reset after three seconds without a detected beat.
+- Stage canvas tests; Windows CI now exercises the portrait overlay.
+
+
 ## 1.4.1
 
 - Copy and validate crew selections so callers cannot corrupt active models.

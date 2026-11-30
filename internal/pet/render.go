@@ -44,11 +44,14 @@ var bodies = [NumKinds]body{
 
 // Renderer draws scenes. It reuses one image, so the result is only valid until the next Render.
 type Renderer struct {
-	Scale float64
-	N     int // number of pets
-	W, H  int
-	img   *image.RGBA
-	rz    *vector.Rasterizer
+	Stage, Combo int
+	Captions     bool
+	stageInner   *Renderer
+	Scale        float64
+	N            int // number of pets
+	W, H         int
+	img          *image.RGBA
+	rz           *vector.Rasterizer
 
 	// current transform (design units)
 	ox, oy     float64
@@ -324,6 +327,9 @@ func mix(a, b color.RGBA, t float64) color.RGBA {
 
 // Render draws the scene on a transparent background (premultiplied RGBA).
 func (r *Renderer) Render(sc Scene) *image.RGBA {
+	if r.Stage > 0 {
+		return r.stageRender(sc)
+	}
 	draw.Draw(r.img, r.img.Bounds(), image.Transparent, image.Point{}, draw.Src)
 	for i := 0; i < r.N && i < len(sc.Poses); i++ {
 		r.drawPet(sc.Poses[i], float64(i)*PetW, sc)

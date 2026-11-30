@@ -132,3 +132,21 @@ func TestRendererScaleBounds(t *testing.T) {
 		}
 	}
 }
+
+func TestStageCanvas(t *testing.T) {
+	m := NewModel(1, 0, 1, 2)
+	for mode := 1; mode <= 4; mode++ {
+		r := NewStageRenderer(3, mode, true)
+		r.Combo = 42
+		im := r.Render(m.Scene())
+		if im.Bounds().Dx() != 360 || im.Bounds().Dy() != 640 {
+			t.Fatal("not portrait")
+		}
+		if mode == 4 && im.RGBAAt(0, 0).A != 0 {
+			t.Fatal("not transparent")
+		}
+		if mode == 3 && im.RGBAAt(0, 0).G != 255 {
+			t.Fatal("not green")
+		}
+	}
+}

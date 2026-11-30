@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"image"
+	"math"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -279,7 +280,7 @@ func (a *app) loadConfig() {
 	if b, err := os.ReadFile(cfgPath()); err == nil {
 		_ = json.Unmarshal(b, &a.cfg)
 	}
-	if a.cfg.Scale < 0.4 || a.cfg.Scale > 3 {
+	if math.IsNaN(a.cfg.Scale) || math.IsInf(a.cfg.Scale, 0) || a.cfg.Scale < 0.4 || a.cfg.Scale > 3 {
 		a.cfg.Scale = 1.0
 	}
 	if a.cfg.Crew < 1 || a.cfg.Crew > 3 {
@@ -340,6 +341,7 @@ func Run(version string, scale float64, selftest bool) error {
 	if h == 0 {
 		return fmt.Errorf("mutex: %w", err)
 	}
+	defer windows.CloseHandle(windows.Handle(h))
 	if err == windows.ERROR_ALREADY_EXISTS {
 		return nil // already running, quietly do nothing
 	}
@@ -350,8 +352,8 @@ func Run(version string, scale float64, selftest bool) error {
 	if selftest {
 		a.cfg = Config{Scale: 1, Crew: 1}
 	}
-	if scale > 0 {
-		a.cfg.Scale = scale
+	if !math.IsNaN(scale) && !math.IsInf(scale, 0) && scale > 0 {
+		a.cfg.Scale = math.Max(.4, math.Min(3, scale))
 	}
 	a.model = pet.NewModel(time.Now().UnixNano(), a.crew()...)
 	a.applyStyle()
@@ -376,7 +378,11 @@ func Run(version string, scale float64, selftest bool) error {
 		return fmt.Errorf("CreateWindowEx: %w", e)
 	}
 	a.hwnd = hwnd
-	a.makeSurface()
+	if err := a.makeSurface(); err != nil {
+		pDestroyWindow.Call(hwnd)
+		return err
+	}
+	defer a.freeSurface()
 	a.placeInitial()
 	a.draw()
 	pShowWindow.Call(hwnd, swShowNoActivate)
@@ -406,22 +412,39 @@ func (a *app) regMsg(s string) uintptr {
 }
 
 // makeSurface (re)creates the memory DC + DIB the frames are copied into.
-func (a *app) makeSurface() {
+func (a *app) freeSurface() {
 	if a.memDC != 0 {
 		pSelectObject.Call(a.memDC, a.oldBmp)
 		pDeleteObject.Call(a.dib)
 		pDeleteDC.Call(a.memDC)
+		a.memDC = 0
+		a.dib = 0
+		a.oldBmp = 0
+		a.bits = nil
 	}
+}
+func (a *app) makeSurface() error {
+	a.freeSurface()
 	screen, _, _ := pGetDC.Call(0)
 	a.memDC, _, _ = pCreateCompatibleDC.Call(screen)
+	if a.memDC == 0 {
+		pReleaseDC.Call(0, screen)
+		return fmt.Errorf("CreateCompatibleDC failed")
+	}
 	bi := bitmapInfoHeader{Size: 40, Width: int32(a.rend.W), Height: -int32(a.rend.H), Planes: 1, BitCount: 32}
 	var ptr unsafe.Pointer
 	a.dib, _, _ = pCreateDIBSection.Call(screen, uintptr(unsafe.Pointer(&bi)), 0, uintptr(unsafe.Pointer(&ptr)), 0, 0)
 	pReleaseDC.Call(0, screen)
+	if a.dib == 0 || ptr == nil {
+		pDeleteDC.Call(a.memDC)
+		a.memDC = 0
+		return fmt.Errorf("CreateDIBSection failed")
+	}
 	a.oldBmp, _, _ = pSelectObject.Call(a.memDC, a.dib)
 	n := a.rend.W * a.rend.H * 4
 	a.bits = unsafe.Slice((*byte)(ptr), n)
 	a.prev = make([]byte, n)
+	return nil
 }
 
 func (a *app) placeInitial() {
@@ -458,8 +481,11 @@ func (a *app) draw() {
 	sz := size{int32(a.rend.W), int32(a.rend.H)}
 	src := point{}
 	bf := blendFunction{BlendOp: acSrcOver, SourceConstantAlpha: 255, AlphaFormat: acSrcAlpha}
-	pUpdateLayeredWindow.Call(a.hwnd, screen, 0, uintptr(unsafe.Pointer(&sz)), a.memDC,
+	ok, _, _ := pUpdateLayeredWindow.Call(a.hwnd, screen, 0, uintptr(unsafe.Pointer(&sz)), a.memDC,
 		uintptr(unsafe.Pointer(&src)), 0, uintptr(unsafe.Pointer(&bf)), ulwAlpha)
+	if ok == 0 && a.selftest {
+		a.failure = "UpdateLayeredWindow failed"
+	}
 	pReleaseDC.Call(0, screen)
 }
 
@@ -518,12 +544,16 @@ func (a *app) tick() {
 	a.dragStep()
 	now := time.Now()
 	dt := now.Sub(a.last).Seconds()
+	if dt > 1 {
+		dt = .016
+		a.det.Reset()
+	}
 	a.last = now
 
 	// Hide while a game or video is full screen.
-	if !a.selftest && !a.cfg.KeepInGame && now.Sub(a.lastFS) > time.Second {
+	if !a.selftest && now.Sub(a.lastFS) > time.Second {
 		a.lastFS = now
-		if fs := fullscreenApp(); fs != a.hidden {
+		if fs := !a.cfg.KeepInGame && fullscreenApp(); fs != a.hidden {
 			a.hidden = fs
 			if fs {
 				pShowWindow.Call(a.hwnd, swHide)
@@ -574,14 +604,14 @@ func (a *app) tick() {
 func (a *app) selfStep() {
 	a.ticks++
 	switch {
-	case a.ticks%60 == 0 && a.ticks <= 300:
+	case a.ticks%35 == 0 && a.ticks <= 245:
 		a.cfg.Kind = (a.cfg.Kind + 1) % int(pet.NumKinds)
 		a.rebuild()
 	case a.ticks == 330:
 		a.cfg.Crew = 3
 		a.rebuild()
-	case a.ticks == 400:
-		a.cfg.Style = 4
+	case a.ticks >= 340 && a.ticks < 460 && a.ticks%20 == 0:
+		a.cfg.Style = (a.ticks-340)/20 + 1
 		a.applyStyle()
 	case a.ticks == 480:
 		// Is the window really on screen with something painted in it?
@@ -666,7 +696,7 @@ func (a *app) autorunOn() bool {
 }
 
 func (a *app) setAutorun(on bool) {
-	k, err := registry.OpenKey(registry.CURRENT_USER, runKeyPath, registry.SET_VALUE)
+	k, _, err := registry.CreateKey(registry.CURRENT_USER, runKeyPath, registry.SET_VALUE)
 	if err != nil {
 		return
 	}
@@ -789,7 +819,11 @@ func (a *app) rebuild() {
 	oldW, oldH := int32(a.rend.W), int32(a.rend.H)
 	a.rend = pet.NewRenderer(a.cfg.Crew, a.cfg.Scale)
 	a.model.SetCrew(a.crew()...)
-	a.makeSurface()
+	if err := a.makeSurface(); err != nil {
+		a.failure = err.Error()
+		pPostMessage.Call(a.hwnd, wmClose, 0, 0)
+		return
+	}
 	nx := r.Left + oldW/2 - int32(a.rend.W)/2
 	ny := r.Top + oldH - int32(a.rend.H)
 	pSetWindowPos.Call(a.hwnd, hwndTopmost, uintptr(nx), uintptr(ny), uintptr(a.rend.W), uintptr(a.rend.H), swpNoActivate)

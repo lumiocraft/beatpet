@@ -13,7 +13,7 @@ import (
 	"github.com/botyoiu852/lumio-beatpet/internal/pet"
 )
 
-var version = "1.0.0"
+var version = "1.1.0"
 
 func main() {
 	var (
@@ -77,7 +77,7 @@ func pad(fr []*image.RGBA, bg color.RGBA) []*image.RGBA {
 
 func writeSheet(path string) error {
 	bg := color.RGBA{0xf6, 0xf2, 0xff, 0xff}
-	r := pet.NewRenderer(int(pet.NumKinds), 1)
+	r := pet.NewRenderer(int(pet.NumKinds), 0.75)
 	var kinds []pet.Kind
 	for k := pet.Kind(0); k < pet.NumKinds; k++ {
 		kinds = append(kinds, k)

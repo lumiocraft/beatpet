@@ -32,11 +32,14 @@ var (
 type body struct{ fur, dark, inner color.RGBA }
 
 var bodies = [NumKinds]body{
-	Cat:   {color.RGBA{0xff, 0xcf, 0x9e, 0xff}, color.RGBA{0xf2, 0x93, 0x4c, 0xff}, cPink},
-	Bunny: {color.RGBA{0xff, 0xf7, 0xfb, 0xff}, color.RGBA{0xe9, 0xd5, 0xe6, 0xff}, cPink},
-	Panda: {color.RGBA{0xff, 0xff, 0xff, 0xff}, color.RGBA{0x3a, 0x2f, 0x3a, 0xff}, color.RGBA{0x3a, 0x2f, 0x3a, 0xff}},
-	Robot: {color.RGBA{0xb8, 0xc4, 0xff, 0xff}, color.RGBA{0x4d, 0x5a, 0xa8, 0xff}, color.RGBA{0x1f, 0x2a, 0x55, 0xff}},
-	Ghost: {color.RGBA{0xf3, 0xf0, 0xff, 0xff}, color.RGBA{0xcf, 0xc6, 0xf5, 0xff}, cPink},
+	Cat:     {color.RGBA{0xff, 0xcf, 0x9e, 0xff}, color.RGBA{0xf2, 0x93, 0x4c, 0xff}, cPink},
+	Bunny:   {color.RGBA{0xff, 0xf7, 0xfb, 0xff}, color.RGBA{0xe9, 0xd5, 0xe6, 0xff}, cPink},
+	Panda:   {color.RGBA{0xff, 0xff, 0xff, 0xff}, color.RGBA{0x3a, 0x2f, 0x3a, 0xff}, color.RGBA{0x3a, 0x2f, 0x3a, 0xff}},
+	Robot:   {color.RGBA{0xb8, 0xc4, 0xff, 0xff}, color.RGBA{0x4d, 0x5a, 0xa8, 0xff}, color.RGBA{0x1f, 0x2a, 0x55, 0xff}},
+	Ghost:   {color.RGBA{0xf3, 0xf0, 0xff, 0xff}, color.RGBA{0xcf, 0xc6, 0xf5, 0xff}, cPink},
+	Penguin: {color.RGBA{0x4a, 0x5a, 0x80, 0xff}, color.RGBA{0xff, 0xa8, 0x3c, 0xff}, color.RGBA{0xff, 0xff, 0xff, 0xff}},
+	Frog:    {color.RGBA{0x84, 0xdc, 0x6a, 0xff}, color.RGBA{0x4c, 0xb0, 0x4a, 0xff}, color.RGBA{0xff, 0xf3, 0x9a, 0xff}},
+	Axolotl: {color.RGBA{0xff, 0xc2, 0xd8, 0xff}, color.RGBA{0xff, 0x7f, 0xa8, 0xff}, color.RGBA{0xff, 0xe3, 0xee, 0xff}},
 }
 
 // Renderer draws scenes. It reuses one image, so the result is only valid until the next Render.
@@ -470,12 +473,27 @@ func (r *Renderer) drawAnimal(p Pose, b body) {
 	case Panda:
 		r.part(54, 72, 12, 12, b.dark)
 		r.part(116, 72, 12, 12, b.dark)
+	case Axolotl:
+		for side := -1.0; side <= 1.0; side += 2 {
+			for k := 0; k < 3; k++ {
+				a := 0.5 + float64(k)*0.42 + 0.12*p.Pulse
+				ex, ey := 85+side*(34+math.Sin(a)*22), 92-float64(k)*12-math.Cos(a)*6
+				r.limb(85+side*30, 98-float64(k)*5, ex, ey, 7, b.dark)
+				r.ellipse(ex, ey, 5.5, 4.2, mix(b.dark, cWhite, 0.25))
+			}
+		}
 	}
 	// feet and torso
 	foot := b.fur
 	arm := b.fur
 	if p.Kind == Panda {
 		foot, arm = b.dark, b.dark
+	}
+	if p.Kind == Penguin {
+		foot = b.dark
+	}
+	if p.Kind == Frog {
+		foot = b.dark
 	}
 	r.part(68, 184, 14, 8, foot)
 	r.part(102, 184, 14, 8, foot)
@@ -486,17 +504,37 @@ func (r *Renderer) drawAnimal(p Pose, b body) {
 			r.polyline([][2]float64{{110, y + 1}, {102, y}}, 3, b.dark)
 		}
 	}
-	r.ellipse(85, 156, 19, 21, mix(b.fur, cWhite, 0.55))
+	belly := mix(b.fur, cWhite, 0.55)
+	switch p.Kind {
+	case Penguin:
+		belly = cWhite
+	case Frog:
+		belly = b.inner
+	}
+	r.ellipse(85, 156, 19, 21, belly)
 	r.arms(p, arm, 140)
 	// head
 	r.part(85, 98, 40, 33, b.fur)
 	eyeCol := p.Kind == Panda
+	eyeY, eyeSp := 99.0, 17.0
+	switch p.Kind {
+	case Penguin:
+		r.ellipse(85, 104, 30, 25, cWhite)
+		r.ellipse(70, 96, 13, 12, cWhite)
+		r.ellipse(100, 96, 13, 12, cWhite)
+	case Frog:
+		for _, x := range []float64{63, 107} {
+			r.part(x, 74, 14, 13, b.fur)
+			r.ellipse(x, 76, 9.5, 9.5, cWhite)
+		}
+		eyeY, eyeSp = 76, 22
+	}
 	if p.Kind == Cat {
 		r.polyline([][2]float64{{66, 84}, {70, 78}}, 3, b.dark)
 		r.polyline([][2]float64{{85, 80}, {85, 73}}, 3, b.dark)
 		r.polyline([][2]float64{{104, 84}, {100, 78}}, 3, b.dark)
 	}
-	r.eyes(p, 99, 17, eyeCol)
+	r.eyes(p, eyeY, eyeSp, eyeCol)
 	// cheeks
 	if p.Kind != Panda {
 		r.ellipse(60, 112, 7, 4.5, withAlpha(cNose, 0.45))
@@ -514,8 +552,13 @@ func (r *Renderer) drawAnimal(p Pose, b body) {
 		r.ellipse(85, 106, 4, 3, cNose)
 	case Panda:
 		r.ellipse(85, 107, 5, 3.6, cEye)
+	case Penguin:
+		r.poly([][2]float64{{77, 105}, {93, 105}, {85, 115}}, b.dark)
+		r.poly([][2]float64{{78, 105}, {92, 105}, {85, 109}}, mix(b.dark, cWhite, 0.3))
 	}
-	r.mouth(p, 115)
+	if p.Kind != Penguin {
+		r.mouth(p, 115)
+	}
 	r.headphones(p, 96, 41)
 }
 

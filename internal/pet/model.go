@@ -18,11 +18,14 @@ const (
 	Panda
 	Robot
 	Ghost
+	Penguin
+	Frog
+	Axolotl
 	NumKinds
 )
 
 // Names are the menu labels.
-var Names = [NumKinds]string{"Cat", "Bunny", "Panda", "Robot", "Ghost"}
+var Names = [NumKinds]string{"Cat", "Bunny", "Panda", "Robot", "Ghost", "Penguin", "Frog", "Axolotl"}
 
 // Style is a dance.
 type Style int

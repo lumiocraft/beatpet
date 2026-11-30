@@ -6,7 +6,7 @@
 
 <p align="center">
   Cute little pets that dance to whatever music you are playing.<br>
-  Five characters, a band of up to three, six dances. Light on CPU, no account, no network. Windows 10 and 11. Free and open source (MIT).
+  Eight characters, a band of up to three, six dances. Light on CPU, no account, no network. Windows 10 and 11. Free and open source (MIT).
 </p>
 
 <p align="center">
@@ -24,11 +24,11 @@
 - Play any music (Spotify, YouTube, a game, anything that comes out of your speakers). The pet puts on its headphones and dances on the beat.
 - It finds the tempo by itself and stays in time. Hits and drops make it jump higher and spit out hearts and notes.
 - Stop the music and the pet calms down, then falls asleep. Start again and it wakes up and dances.
-- Pick your pet: **Cat, Bunny, Panda, Robot, Ghost**. Pick **Solo, Duo or Trio** for a little band where everyone does a different move.
+- Pick your pet: **Cat, Bunny, Panda, Robot, Ghost, Penguin, Frog, Axolotl**. Pick **Solo, Duo or Trio** for a little band where everyone does a different move.
 - Six dances: **Bounce, Sway, Wave, Spin, Headbang, Disco**, or "Surprise me" to switch every 16 beats.
 - Click a pet to make it cheer. Drag it anywhere. It remembers where you left it.
 
-<p align="center"><img src="assets/pets.png" alt="Cat, Bunny, Panda, Robot and Ghost" width="760"></p>
+<p align="center"><img src="assets/pets.png" alt="Cat, Bunny, Panda, Robot, Ghost, Penguin, Frog and Axolotl" width="760"></p>
 
 ## Made to stay out of your way
 
@@ -43,7 +43,7 @@ Desktop pets are often loved and then closed because they cover games, videos an
 
 ## Install
 
-1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.0.0-windows-amd64.zip`.
+1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.1.0-windows-amd64.zip`.
 2. Unzip it anywhere and double-click `lumio-beatpet.exe`.
 3. The pet appears at the bottom right and a small cat icon appears in the tray.
 
@@ -91,7 +91,7 @@ sh build.sh          # Linux, macOS, Git Bash
 ./build.ps1          # Windows PowerShell
 ```
 
-The result is `dist/LumioBeatPet-1.0.0-windows-amd64.zip`. Pure Go, no cgo.
+The result is `dist/LumioBeatPet-1.1.0-windows-amd64.zip`. Pure Go, no cgo.
 
 ## License
 

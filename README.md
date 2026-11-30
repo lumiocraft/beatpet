@@ -4,6 +4,8 @@
 
 <h1 align="center">Lumio BeatPet</h1>
 
+<p align="center"><a href="https://github.com/lumiocraft/lumio-beatpet/actions/workflows/ci.yml"><img src="https://github.com/lumiocraft/lumio-beatpet/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/lumiocraft/lumio-beatpet/releases/latest"><img src="https://img.shields.io/github/v/release/lumiocraft/lumio-beatpet" alt="Release"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT"></a></p>
+
 <p align="center">
   Cute little pets that dance to whatever music you are playing.<br>
   Eight characters, a band of up to three, six dances. Light on CPU, no account, no network. Windows 10 and 11. Free and open source (MIT).

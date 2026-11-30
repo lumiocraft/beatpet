@@ -10,7 +10,7 @@ import (
 	"image/png"
 	"os"
 
-	"github.com/botyoiu852/lumio-beatpet/internal/pet"
+	"github.com/lumiocraft/lumio-beatpet/internal/pet"
 )
 
 var version = "1.5.0"

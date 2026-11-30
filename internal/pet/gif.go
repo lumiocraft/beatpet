@@ -8,7 +8,7 @@ import (
 	"io"
 	"sort"
 
-	"github.com/botyoiu852/lumio-beatpet/internal/beat"
+	"github.com/lumiocraft/lumio-beatpet/internal/beat"
 )
 
 // DemoFrames renders a scripted dance to a synthetic beat (used for the README GIF and --export-gif).

@@ -4,7 +4,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/botyoiu852/lumio-beatpet/internal/beat"
+	"github.com/lumiocraft/lumio-beatpet/internal/beat"
 )
 
 func TestRenderAllKinds(t *testing.T) {

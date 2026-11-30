@@ -43,7 +43,7 @@ Desktop pets are often loved and then closed because they cover games, videos an
 
 ## Install
 
-1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.2.0-windows-amd64.zip`.
+1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.3.0-windows-amd64.zip`.
 2. Unzip it anywhere and double-click `lumio-beatpet.exe`.
 3. The pet appears at the bottom right and a small cat icon appears in the tray.
 
@@ -91,7 +91,7 @@ sh build.sh          # Linux, macOS, Git Bash
 ./build.ps1          # Windows PowerShell
 ```
 
-The result is `dist/LumioBeatPet-1.2.0-windows-amd64.zip`. Pure Go, no cgo.
+The result is `dist/LumioBeatPet-1.3.0-windows-amd64.zip`. Pure Go, no cgo.
 
 ## License
 
@@ -102,3 +102,9 @@ MIT, see [LICENSE](LICENSE). The pets and the code are original; see [NOTICE.md]
 Use **Demo mode** in the tray menu for a synthetic rhythm with no audio device. It does not listen to speakers in this mode. Pause still stops the audio meter and drops the update rate. The animation continues toward its quiet/resting pose, rather than freezing a frame.
 
 **Bring back to this screen** restores the toy to the primary work area if a monitor was disconnected or it went off-screen. Switch click-through off through the tray if you want to drag it again. These controls do not change your audio settings.
+
+## A quieter toy
+
+**Reduced motion** removes jumping, rainbow glow and confetti, and makes the remaining movement small. It keeps facial expressions and reacts to music without big hops. **Floating hearts and notes** can also be switched off on its own. Reduced motion takes precedence over that toggle. This is not a promise of zero motion or an OS accessibility certification.
+
+CI uploads a real Windows desktop screenshot and selftest logs as `windows-overlay-check`, alongside checking that the window renders. A CI screenshot is not manual testing on your particular monitor or audio device.

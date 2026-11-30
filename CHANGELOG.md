@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Reduced-motion option removes jumping, glow, rainbow cycling and confetti.
+- Independent floating-hearts/notes toggle.
+- Unit tests check reduced scenes preserve original poses.
+- CI saves a real Windows desktop screenshot and test logs.
+
+
 ## 1.2.0
 
 - Synthetic demo mode: enjoy the toy without speakers or an audio device.

@@ -208,6 +208,8 @@ type notifyIconData struct {
 // Extra menu ids.
 const (
 	idFullscreen = 5
+	idCalm       = 9
+	idConfetti   = 14
 	idDemo       = 7
 	idResetPos   = 8
 	idLock       = 6
@@ -228,6 +230,8 @@ type Config struct {
 	Crew       int  // 1..3 pets
 	Style      int  // 0 = change dance automatically, 1.. = one fixed dance
 	KeepInGame bool // true = do NOT hide in full-screen apps
+	Calm       bool // reduced motion, no confetti or glow
+	NoConfetti bool
 	Demo       bool // animate to an internal synthetic beat, without reading audio
 	Lock       bool // click-through: the pets ignore the mouse
 }
@@ -470,7 +474,14 @@ func (a *app) placeInitial() {
 
 // draw renders the current scene and pushes it to the layered window.
 func (a *app) draw() {
-	img := a.rend.Render(a.model.Scene())
+	scene := a.model.Scene()
+	if a.cfg.Calm {
+		scene = pet.CalmScene(scene)
+	}
+	if a.cfg.NoConfetti {
+		scene.Notes = nil
+	}
+	img := a.rend.Render(scene)
 	px := img.Pix
 	// RGBA (premultiplied) -> BGRA (premultiplied)
 	for i := 0; i+3 < len(px); i += 4 {
@@ -618,6 +629,9 @@ func (a *app) selfStep() {
 	case a.ticks >= 340 && a.ticks < 460 && a.ticks%20 == 0:
 		a.cfg.Style = (a.ticks-340)/20 + 1
 		a.applyStyle()
+	case a.ticks == 460:
+		a.command(idCalm)
+		a.command(idConfetti)
 	case a.ticks == 465:
 		a.command(idDemo)
 		if !a.cfg.Demo {
@@ -742,6 +756,8 @@ func (a *app) showMenu() {
 	add(menu, mfSeparator, 0, "")
 	add(menu, chk(a.paused), idPause, "Pause (pets stop listening)")
 	add(menu, chk(a.cfg.Demo), idDemo, "Demo mode (no audio device needed)")
+	add(menu, chk(a.cfg.Calm), idCalm, "Reduced motion (no jumping, glow or confetti)")
+	add(menu, chk(!a.cfg.NoConfetti), idConfetti, "Floating hearts and notes")
 	sub("Pet", func(m uintptr) {
 		for k := 0; k < int(pet.NumKinds); k++ {
 			add(m, chk(a.cfg.Kind == k), uintptr(idKindBase+k), pet.Names[k])
@@ -785,6 +801,12 @@ func (a *app) showMenu() {
 
 func (a *app) command(id int) {
 	switch {
+	case id == idCalm:
+		a.cfg.Calm = !a.cfg.Calm
+		a.saveConfig()
+	case id == idConfetti:
+		a.cfg.NoConfetti = !a.cfg.NoConfetti
+		a.saveConfig()
 	case id == idDemo:
 		a.cfg.Demo = !a.cfg.Demo
 		a.det.Reset()

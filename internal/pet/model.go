@@ -334,3 +334,23 @@ func (m *Model) petFx(p *Pose) {
 		p.Sleeping = false
 	}
 }
+
+// CalmScene keeps expressions but removes large movement and flashing effects.
+// It copies the pose slice, so the caller's source scene is never changed.
+func CalmScene(sc Scene) Scene {
+	sc.Poses = append([]Pose(nil), sc.Poses...)
+	sc.Notes = nil
+	sc.Glow = 0
+	for i := range sc.Poses {
+		p := &sc.Poses[i]
+		p.Jump = 0
+		p.Lean *= .15
+		p.Squash *= .15
+		p.ArmL *= .15
+		p.ArmR *= .15
+		p.Tail *= .15
+		p.Pulse = 0
+		p.Turn = 1
+	}
+	return sc
+}

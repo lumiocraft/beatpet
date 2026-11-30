@@ -11,5 +11,29 @@ jobs:
       - run: go vet ./...
       - run: go test ./...
       - run: go build -o lumio-beatpet.exe .
-      - name: Selftest (real window, synthetic beat, every pet and dance)
-        run: ./lumio-beatpet.exe --selftest
+      - name: Selftest and real Windows desktop screenshot
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          $p = Start-Process -FilePath ./lumio-beatpet.exe -ArgumentList '--selftest' -PassThru -RedirectStandardOutput selftest.txt -RedirectStandardError selftest-errors.txt
+          Start-Sleep -Seconds 3
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bitmap = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
+          $g = [System.Drawing.Graphics]::FromImage($bitmap)
+          $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bitmap.Save((Join-Path $pwd 'windows-overlay.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+          $g.Dispose(); $bitmap.Dispose()
+          $p.WaitForExit(30000)
+          Get-Content selftest.txt
+          Get-Content selftest-errors.txt
+          if (!$p.HasExited) { Stop-Process -Id $p.Id; throw 'Selftest timed out' }
+          if ($p.ExitCode -ne 0) { throw 'Selftest failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-overlay-check
+          path: |
+            windows-overlay.png
+            selftest.txt
+            selftest-errors.txt

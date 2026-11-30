@@ -64,3 +64,29 @@ func TestSleepsInSilence(t *testing.T) {
 		t.Fatal("music should wake them")
 	}
 }
+
+func TestCalmScene(t *testing.T) {
+	m := NewModel(2, 0)
+	for i := 0; i < 100; i++ {
+		m.Update(1.0/30, beat.Output{Level: .9, Playing: true, Beat: i%15 == 0, Strong: true, BPM: 120})
+	}
+	original := m.Scene()
+	calm := CalmScene(original)
+	if len(calm.Notes) != 0 || calm.Glow != 0 {
+		t.Fatal("calm effects still present")
+	}
+	if len(calm.Poses) != len(original.Poses) {
+		t.Fatal("poses lost")
+	}
+	for _, p := range calm.Poses {
+		if p.Jump != 0 || p.Pulse != 0 || p.Turn != 1 {
+			t.Fatal("large motion remains")
+		}
+	}
+	if len(calm.Poses) > 0 {
+		calm.Poses[0].Mouth = 999
+		if original.Poses[0].Mouth == 999 {
+			t.Fatal("modified original scene")
+		}
+	}
+}

@@ -50,8 +50,11 @@ func (d *Detector) Reset() {
 
 // Feed adds one reading (peak 0..1) taken dt seconds after the previous one.
 func (d *Detector) Feed(peak, dt float64) Output {
-	if dt <= 0 || dt > 1 {
+	if math.IsNaN(dt) || math.IsInf(dt, 0) || dt <= 0 || dt > 1 {
 		dt = 1.0 / 60
+	}
+	if math.IsNaN(peak) || math.IsInf(peak, 0) {
+		peak = 0
 	}
 	if peak < 0 {
 		peak = 0

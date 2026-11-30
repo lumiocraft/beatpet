@@ -73,3 +73,22 @@ func TestForgetsTempoAfterStop(t *testing.T) {
 		t.Fatalf("after stop: bpm=%v playing=%v", o.BPM, o.Playing)
 	}
 }
+
+func TestInvalidReadingsDoNotPoisonDetector(t *testing.T) {
+	d := New()
+	for _, p := range []float64{math.NaN(), math.Inf(1), math.Inf(-1), -20, 50} {
+		for _, dt := range []float64{math.NaN(), math.Inf(1), -2, 0, 2} {
+			o := d.Feed(p, dt)
+			if math.IsNaN(o.Level) || math.IsNaN(o.BPM) || math.IsInf(o.Level, 0) {
+				t.Fatal(o)
+			}
+		}
+	}
+	d.Reset()
+	for _, p := range kick(120, 20, .1) {
+		d.Feed(p, 1.0/60)
+	}
+	if math.Abs(d.bpm-120) > 6 {
+		t.Fatal("could not recover", d.bpm)
+	}
+}

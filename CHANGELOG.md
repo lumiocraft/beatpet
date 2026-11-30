@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+- Four response levels without changing system audio volume.
+- Tray audio-meter status (connected, waiting, paused, demo).
+- Reject non-finite audio readings and time deltas; regression tests check recovery.
+
+
 ## 1.3.0
 
 - Reduced-motion option removes jumping, glow, rainbow cycling and confetti.

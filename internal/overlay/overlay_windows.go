@@ -208,6 +208,7 @@ type notifyIconData struct {
 // Extra menu ids.
 const (
 	idFullscreen = 5
+	idGainBase   = 60
 	idCalm       = 9
 	idConfetti   = 14
 	idDemo       = 7
@@ -230,6 +231,7 @@ type Config struct {
 	Crew       int  // 1..3 pets
 	Style      int  // 0 = change dance automatically, 1.. = one fixed dance
 	KeepInGame bool // true = do NOT hide in full-screen apps
+	Gain       int  // 0 normal, 1 gentle, 2 boosted, 3 extra
 	Calm       bool // reduced motion, no confetti or glow
 	NoConfetti bool
 	Demo       bool // animate to an internal synthetic beat, without reading audio
@@ -295,6 +297,9 @@ func (a *app) loadConfig() {
 	}
 	if a.cfg.Kind < 0 || a.cfg.Kind >= int(pet.NumKinds) {
 		a.cfg.Kind = 0
+	}
+	if a.cfg.Gain < 0 || a.cfg.Gain > 3 {
+		a.cfg.Gain = 0
 	}
 	if a.cfg.Style < 0 || a.cfg.Style > int(pet.NumStyles) {
 		a.cfg.Style = 0
@@ -590,6 +595,7 @@ func (a *app) tick() {
 	default:
 		peak = a.meter.Peak()
 	}
+	peak *= []float64{1, .55, 1.6, 2.4}[a.cfg.Gain]
 	out := a.det.Feed(peak, dt)
 	a.model.Update(dt, out)
 	if !a.hidden {
@@ -629,6 +635,11 @@ func (a *app) selfStep() {
 	case a.ticks >= 340 && a.ticks < 460 && a.ticks%20 == 0:
 		a.cfg.Style = (a.ticks-340)/20 + 1
 		a.applyStyle()
+	case a.ticks == 455:
+		a.command(idGainBase + 2)
+		if a.cfg.Gain != 2 {
+			a.failure = "response level not set"
+		}
 	case a.ticks == 460:
 		a.command(idCalm)
 		a.command(idConfetti)
@@ -753,6 +764,15 @@ func (a *app) showMenu() {
 		add(menu, mfPopup, m, title)
 	}
 	add(menu, mfString|mfGrayed, 0, "Lumio BeatPet "+a.version)
+	status := "Audio: waiting for an output device"
+	if a.cfg.Demo {
+		status = "Audio: internal demo rhythm"
+	} else if a.paused {
+		status = "Audio: paused"
+	} else if a.meter.Ok {
+		status = "Audio: speaker meter connected"
+	}
+	add(menu, mfString|mfGrayed, 0, status)
 	add(menu, mfSeparator, 0, "")
 	add(menu, chk(a.paused), idPause, "Pause (pets stop listening)")
 	add(menu, chk(a.cfg.Demo), idDemo, "Demo mode (no audio device needed)")
@@ -772,6 +792,11 @@ func (a *app) showMenu() {
 		add(m, chk(a.cfg.Style == 0), idStyleBase, "Surprise me (changes every 16 beats)")
 		for s := 0; s < int(pet.NumStyles); s++ {
 			add(m, chk(a.cfg.Style == s+1), uintptr(idStyleBase+1+s), pet.StyleNames[s])
+		}
+	})
+	sub("Response level", func(m uintptr) {
+		for i, n := range []string{"Normal", "Gentle", "Boosted", "Extra"} {
+			add(m, chk(a.cfg.Gain == i), uintptr(idGainBase+i), n)
 		}
 	})
 	sub("Size", func(m uintptr) {
@@ -801,6 +826,10 @@ func (a *app) showMenu() {
 
 func (a *app) command(id int) {
 	switch {
+	case id >= idGainBase && id < idGainBase+4:
+		a.cfg.Gain = id - idGainBase
+		a.det.Reset()
+		a.saveConfig()
 	case id == idCalm:
 		a.cfg.Calm = !a.cfg.Calm
 		a.saveConfig()

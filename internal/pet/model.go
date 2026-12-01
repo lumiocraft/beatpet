@@ -72,8 +72,8 @@ type Pose struct {
 type Scene struct {
 	Poses []Pose
 	Notes []Note
-	Glow  float64
-	Col   int     // colour index for the beat glow
+	BeatLevel  float64
+	Col   int     // colour index for the beat notes
 	Zs    float64 // 0..1, sleepy Zs
 }
 
@@ -86,7 +86,7 @@ type Model struct {
 	beats    int
 	cur      Style
 	energy   float64
-	glow     float64
+	beatLevel     float64
 	t        float64
 	notes    []Note
 	col      int
@@ -112,11 +112,11 @@ func NewModel(seed int64, kinds ...Kind) *Model {
 func (m *Model) SetCrew(kinds ...Kind) { m.Kinds = validKinds(kinds) }
 
 // Pet makes the pets do a happy hop (clicked).
-func (m *Model) Pet() { m.petT = 0.9; m.glow = 1; m.spawn(2, 2) }
+func (m *Model) Pet() { m.petT = 0.9; m.beatLevel = 1; m.spawn(2, 2) }
 
 // Busy reports whether the scene is animating (the overlay uses it to pick a frame rate).
 func (m *Model) Busy() bool {
-	return m.energy > 0.02 || len(m.notes) > 0 || m.petT > 0 || m.glow > 0.02
+	return m.energy > 0.02 || len(m.notes) > 0 || m.petT > 0 || m.beatLevel > 0.02
 }
 
 // Asleep reports whether the pets are in deep sleep.
@@ -179,7 +179,7 @@ func (m *Model) Update(dt float64, in beat.Output) {
 			err -= 1
 		}
 		m.phase -= err * 0.75 // lock to the beat without a visible jump
-		m.glow = 1
+		m.beatLevel = 1
 		if in.Strong || m.beats%2 == 0 {
 			m.spawn(1, []int{0, 1, 3}[m.rng.Intn(3)])
 		}
@@ -201,7 +201,7 @@ func (m *Model) Update(dt float64, in beat.Output) {
 	for m.phase < 0 {
 		m.phase++
 	}
-	m.glow = math.Max(0, m.glow-dt*3)
+	m.beatLevel = math.Max(0, m.beatLevel-dt*3)
 	m.petT = math.Max(0, m.petT-dt)
 
 	// notes
@@ -244,7 +244,7 @@ func (m *Model) IntervalMS() int {
 
 // Scene builds the current frame.
 func (m *Model) Scene() Scene {
-	sc := Scene{Notes: m.notes, Glow: m.glow * (0.3 + 0.7*m.energy), Col: m.col}
+	sc := Scene{Notes: m.notes, BeatLevel: m.beatLevel * (0.3 + 0.7*m.energy), Col: m.col}
 	sc.Zs = m.sleepy
 	st := m.Style
 	if st == Auto {
@@ -269,7 +269,7 @@ func (m *Model) pose(k Kind, s Style, idx int) Pose {
 	bounce := math.Abs(math.Sin(math.Pi * ph))
 	bc := float64(m.beats) + ph
 	alt := math.Sin(math.Pi * bc)
-	p.Pulse = pulse * m.glowGate()
+	p.Pulse = pulse * m.beatLevelGate()
 	p.Level = e
 	p.Turn = 1
 	if m.energy < 0.03 && m.silence > 0 {
@@ -335,7 +335,7 @@ func (m *Model) pose(k Kind, s Style, idx int) Pose {
 	return p
 }
 
-func (m *Model) glowGate() float64 { return 1 }
+func (m *Model) beatLevelGate() float64 { return 1 }
 
 // petFx adds the happy hop after a click.
 func (m *Model) petFx(p *Pose) {
@@ -354,7 +354,7 @@ func (m *Model) petFx(p *Pose) {
 func CalmScene(sc Scene) Scene {
 	sc.Poses = append([]Pose(nil), sc.Poses...)
 	sc.Notes = nil
-	sc.Glow = 0
+	sc.BeatLevel = 0
 	for i := range sc.Poses {
 		p := &sc.Poses[i]
 		p.Jump = 0

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.5.1
+
+- Warm palette restyle: stage backgrounds, outlines, phones and note colors now use cream, coral, leaf, amber and warm browns (no blue, violet or cyan hues). Robot, Ghost, Bunny, Panda and Penguin fur tones warmed.
+- The translucent beat-glow halo behind pets is removed (no glow per the design rule); the beat bar, captions and pet pulse still react to the music. The beat-intensity value is named BeatLevel in the source to match.
+- Floor shadows are solid patches, skipped on the chroma-key and transparent stages.
+- README images regenerated with the real renderer on a warm cream background (the demo GIF and pet sheet backgrounds were light lavender).
+
 ## 1.5.0
 
 - Clean 360x640 portrait filming stage with pastel, dark, green-screen and transparent backgrounds.

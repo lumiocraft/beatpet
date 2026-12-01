@@ -236,7 +236,7 @@ type Config struct {
 	Style      int  // 0 = change dance automatically, 1.. = one fixed dance
 	KeepInGame bool // true = do NOT hide in full-screen apps
 	Gain       int  // 0 normal, 1 gentle, 2 boosted, 3 extra
-	Calm       bool // reduced motion, no confetti or glow
+	Calm       bool // reduced motion, no confetti or beat flash
 	NoConfetti bool
 	Demo       bool // animate to an internal synthetic beat, without reading audio
 	Lock       bool // click-through: the pets ignore the mouse
@@ -799,7 +799,7 @@ func (a *app) showMenu() {
 	add(menu, mfSeparator, 0, "")
 	add(menu, chk(a.paused), idPause, "Pause (pets stop listening)")
 	add(menu, chk(a.cfg.Demo), idDemo, "Demo mode (no audio device needed)")
-	add(menu, chk(a.cfg.Calm), idCalm, "Reduced motion (no jumping, glow or confetti)")
+	add(menu, chk(a.cfg.Calm), idCalm, "Reduced motion (no jumping or confetti)")
 	add(menu, chk(!a.cfg.NoConfetti), idConfetti, "Floating hearts and notes")
 	sub("Pet", func(m uintptr) {
 		for k := 0; k < int(pet.NumKinds); k++ {

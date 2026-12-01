@@ -13,7 +13,7 @@ import (
 	"github.com/lumiocraft/lumio-beatpet/internal/pet"
 )
 
-var version = "1.5.0"
+var version = "1.5.1"
 
 func main() {
 	var (
@@ -32,7 +32,7 @@ func main() {
 		if s <= 0 {
 			s = 0.8
 		}
-		bg := color.RGBA{0xf6, 0xf2, 0xff, 0xff}
+		bg := color.RGBA{0xf5, 0xf1, 0xe8, 0xff}
 		var frames []*image.RGBA
 		for i, k := range [][]pet.Kind{{pet.Cat}, {pet.Bunny, pet.Panda}, {pet.Robot, pet.Cat, pet.Ghost}} {
 			_ = i
@@ -76,7 +76,7 @@ func pad(fr []*image.RGBA, bg color.RGBA) []*image.RGBA {
 }
 
 func writeSheet(path string) error {
-	bg := color.RGBA{0xf6, 0xf2, 0xff, 0xff}
+	bg := color.RGBA{0xf5, 0xf1, 0xe8, 0xff}
 	r := pet.NewRenderer(int(pet.NumKinds), 0.75)
 	var kinds []pet.Kind
 	for k := pet.Kind(0); k < pet.NumKinds; k++ {

@@ -72,7 +72,7 @@ func TestCalmScene(t *testing.T) {
 	}
 	original := m.Scene()
 	calm := CalmScene(original)
-	if len(calm.Notes) != 0 || calm.Glow != 0 {
+	if len(calm.Notes) != 0 || calm.BeatLevel != 0 {
 		t.Fatal("calm effects still present")
 	}
 	if len(calm.Poses) != len(original.Poses) {

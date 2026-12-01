@@ -21,17 +21,17 @@ func NewStageRenderer(n int, mode int, captions bool) *Renderer {
 	return &Renderer{W: 360, H: 640, Stage: mode, Captions: captions, stageInner: inner, img: image.NewRGBA(image.Rect(0, 0, 360, 640))}
 }
 func (r *Renderer) stageRender(sc Scene) *image.RGBA {
-	bg := color.RGBA{246, 242, 255, 255}
-	ink := color.RGBA{74, 52, 69, 255}
+	bg := color.RGBA{245, 241, 232, 255}
+	ink := color.RGBA{74, 60, 48, 255}
 	switch r.Stage {
 	case 2:
-		bg = color.RGBA{17, 18, 32, 255}
-		ink = color.RGBA{255, 239, 249, 255}
+		bg = color.RGBA{28, 27, 25, 255}
+		ink = color.RGBA{245, 239, 230, 255}
 	case 3:
 		bg = color.RGBA{0, 255, 0, 255}
 	case 4:
 		bg = color.RGBA{}
-		ink = color.RGBA{255, 245, 255, 255}
+		ink = color.RGBA{245, 241, 232, 255}
 	}
 	draw.Draw(r.img, r.img.Bounds(), &image.Uniform{bg}, image.Point{}, draw.Src)
 	src := r.stageInner.Render(sc)
@@ -39,7 +39,7 @@ func (r *Renderer) stageRender(sc Scene) *image.RGBA {
 	draw.Draw(r.img, src.Bounds().Add(off), src, image.Point{}, draw.Over)
 	if r.Captions {
 		label := "VIBE CHECK"
-		if sc.Glow > .6 {
+		if sc.BeatLevel > .6 {
 			label = "BEAT DROP"
 		}
 		if sc.Zs > .6 {
@@ -49,7 +49,7 @@ func (r *Renderer) stageRender(sc Scene) *image.RGBA {
 		stageText(r.img, fmt.Sprintf("COMBO %d", r.Combo), 140, 2, ink)
 	}
 	// Small beat-linked lower bar, without app chrome.
-	w := int(260 * sc.Glow)
+	w := int(260 * sc.BeatLevel)
 	if w < 2 {
 		w = 2
 	}

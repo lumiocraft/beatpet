@@ -4,5 +4,5 @@ New-Item -ItemType Directory -Force dist | Out-Null
 $env:GOOS = "windows"; $env:GOARCH = "amd64"
 go build -trimpath -ldflags "-s -w -H=windowsgui -X main.version=$Version" -o dist/beatpet.exe .
 Copy-Item LICENSE, NOTICE.md, README.md dist/
-Compress-Archive -Force -Path dist/beatpet.exe, dist/LICENSE, dist/NOTICE.md, dist/README.md -DestinationPath "dist/LumioBeatPet-$Version-windows-amd64.zip"
-Write-Host "built dist/LumioBeatPet-$Version-windows-amd64.zip"
+Compress-Archive -Force -Path dist/beatpet.exe, dist/LICENSE, dist/NOTICE.md, dist/README.md -DestinationPath "dist/beatpet-$Version-windows-amd64.zip"
+Write-Host "built dist/beatpet-$Version-windows-amd64.zip"

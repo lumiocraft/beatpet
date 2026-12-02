@@ -1,4 +1,4 @@
-// Lumio BeatPet: tiny desktop pets that dance to the music you are playing.
+// BeatPet: tiny desktop pets that dance to the music you are playing.
 package main
 
 import (
@@ -26,7 +26,7 @@ func main() {
 	flag.Parse()
 	switch {
 	case *showVer:
-		fmt.Println("Lumio BeatPet", version)
+		fmt.Println("BeatPet", version)
 	case *gifOut != "":
 		s := *scale
 		if s <= 0 {

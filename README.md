@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/demo.gif" alt="Lumio BeatPet: cute pets dancing to music" width="420">
+  <img src="assets/demo.gif" alt="BeatPet: cute pets dancing to music" width="420">
 </p>
 
-<h1 align="center">Lumio BeatPet</h1>
+<h1 align="center">BeatPet</h1>
 
 <p align="center"><a href="https://github.com/lumiocraft/beatpet/actions/workflows/ci.yml"><img src="https://github.com/lumiocraft/beatpet/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/lumiocraft/beatpet/releases/latest"><img src="https://img.shields.io/github/v/release/lumiocraft/beatpet?color=555555" alt="Release"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f.svg" alt="License: MIT"></a></p>
 
@@ -45,7 +45,7 @@ Desktop pets are often loved and then closed because they cover games, videos an
 
 ## Install
 
-1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.5.1-windows-amd64.zip`.
+1. Open the [latest release](../../releases/latest) and download `beatpet-1.5.1-windows-amd64.zip`.
 2. Unzip it anywhere and double-click `beatpet.exe`.
 3. The pet appears at the bottom right and a small cat icon appears in the tray.
 
@@ -93,7 +93,7 @@ sh build.sh          # Linux, macOS, Git Bash
 ./build.ps1          # Windows PowerShell
 ```
 
-The result is `dist/LumioBeatPet-1.5.1-windows-amd64.zip`. Pure Go, no cgo.
+The result is `dist/beatpet-1.5.1-windows-amd64.zip`. Pure Go, no cgo.
 
 ## License
 

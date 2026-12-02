@@ -1,6 +1,6 @@
 # Notices
 
-Lumio BeatPet is original code and original art (every pet is drawn in code). No code or art was copied from other desktop-pet projects.
+BeatPet is original code and original art (every pet is drawn in code). No code or art was copied from other desktop-pet projects.
 
 Third-party Go modules:
 

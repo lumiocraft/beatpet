@@ -393,7 +393,7 @@ func Run(version string, scale float64, selftest bool) error {
 		ex |= wsExTransp
 	}
 	hwnd, _, e := pCreateWindowEx.Call(ex,
-		uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(u16("Lumio BeatPet"))), wsPopup,
+		uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(u16("BeatPet"))), wsPopup,
 		0, 0, uintptr(a.rend.W), uintptr(a.rend.H), 0, 0, inst, 0)
 	if hwnd == 0 {
 		return fmt.Errorf("CreateWindowEx: %w", e)
@@ -786,7 +786,7 @@ func (a *app) showMenu() {
 		fill(m)
 		add(menu, mfPopup, m, title)
 	}
-	add(menu, mfString|mfGrayed, 0, "Lumio BeatPet "+a.version)
+	add(menu, mfString|mfGrayed, 0, "BeatPet "+a.version)
 	status := "Audio: waiting for an output device"
 	if a.cfg.Demo {
 		status = "Audio: internal demo rhythm"
@@ -838,7 +838,7 @@ func (a *app) showMenu() {
 	add(menu, chk(a.cfg.Lock), idLock, "Click-through (pets ignore the mouse)")
 	add(menu, chk(a.autorunOn()), idAutorun, "Start with Windows")
 	add(menu, mfString, idResetPos, "Bring back to this screen")
-	add(menu, mfString, idGitHub, "Lumio on GitHub")
+	add(menu, mfString, idGitHub, "BeatPet on GitHub")
 	add(menu, mfSeparator, 0, "")
 	add(menu, mfString, idQuit, "Quit")
 
@@ -949,7 +949,7 @@ func (a *app) rebuild() {
 func (a *app) trayData() notifyIconData {
 	nd := notifyIconData{Hwnd: a.hwnd, ID: 1, Flags: nifMessage | nifIcon | nifTip, CallbackMessage: trayMsg, Icon: a.icon}
 	nd.Size = uint32(unsafe.Sizeof(nd))
-	tip, _ := windows.UTF16FromString("Lumio BeatPet")
+	tip, _ := windows.UTF16FromString("BeatPet")
 	copy(nd.Tip[:], tip)
 	return nd
 }

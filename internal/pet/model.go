@@ -1,4 +1,4 @@
-// Package pet holds the platform independent part of Lumio BeatPet: the
+// Package pet holds the platform independent part of BeatPet: the
 // dance choreography and the vector renderer for the pets.
 package pet
 

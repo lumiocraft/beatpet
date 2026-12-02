@@ -10,7 +10,7 @@ import (
 	"image/png"
 	"os"
 
-	"github.com/lumiocraft/lumio-beatpet/internal/pet"
+	"github.com/lumiocraft/beatpet/internal/pet"
 )
 
 var version = "1.5.1"
@@ -47,7 +47,7 @@ func main() {
 		check(writeSheet(*sheet))
 	default:
 		if err := run(*scale, *selftst); err != nil {
-			fmt.Fprintln(os.Stderr, "lumio-beatpet:", err)
+			fmt.Fprintln(os.Stderr, "beatpet:", err)
 			os.Exit(1)
 		}
 	}

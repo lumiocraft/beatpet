@@ -1,4 +1,4 @@
-module github.com/lumiocraft/lumio-beatpet
+module github.com/lumiocraft/beatpet
 
 go 1.26.6
 

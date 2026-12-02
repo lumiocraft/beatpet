@@ -20,8 +20,8 @@ import (
 	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 
-	"github.com/lumiocraft/lumio-beatpet/internal/beat"
-	"github.com/lumiocraft/lumio-beatpet/internal/pet"
+	"github.com/lumiocraft/beatpet/internal/beat"
+	"github.com/lumiocraft/beatpet/internal/pet"
 )
 
 var (
@@ -135,7 +135,7 @@ const (
 	timerID    = 1
 	runKeyPath = `Software\Microsoft\Windows\CurrentVersion\Run`
 	runValue   = "LumioBeatPet"
-	repoURL    = "https://github.com/lumiocraft/lumio-beatpet"
+	repoURL    = "https://github.com/lumiocraft/beatpet"
 )
 
 var hwndTopmost = ^uintptr(0) // HWND_TOPMOST (-1)

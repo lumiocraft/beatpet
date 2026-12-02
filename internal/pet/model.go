@@ -6,7 +6,7 @@ import (
 	"math"
 	"math/rand"
 
-	"github.com/lumiocraft/lumio-beatpet/internal/beat"
+	"github.com/lumiocraft/beatpet/internal/beat"
 )
 
 // Kind picks the character.

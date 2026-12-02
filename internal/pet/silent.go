@@ -1,5 +1,5 @@
 package pet
 
-import "github.com/lumiocraft/lumio-beatpet/internal/beat"
+import "github.com/lumiocraft/beatpet/internal/beat"
 
 var beatSilent = beat.Output{}

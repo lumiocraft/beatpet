@@ -4,7 +4,7 @@
 
 <h1 align="center">Lumio BeatPet</h1>
 
-<p align="center"><a href="https://github.com/lumiocraft/lumio-beatpet/actions/workflows/ci.yml"><img src="https://github.com/lumiocraft/lumio-beatpet/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/lumiocraft/lumio-beatpet/releases/latest"><img src="https://img.shields.io/github/v/release/lumiocraft/lumio-beatpet?color=555555" alt="Release"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f.svg" alt="License: MIT"></a></p>
+<p align="center"><a href="https://github.com/lumiocraft/beatpet/actions/workflows/ci.yml"><img src="https://github.com/lumiocraft/beatpet/actions/workflows/ci.yml/badge.svg" alt="CI"></a> <a href="https://github.com/lumiocraft/beatpet/releases/latest"><img src="https://img.shields.io/github/v/release/lumiocraft/beatpet?color=555555" alt="Release"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f.svg" alt="License: MIT"></a></p>
 
 <p align="center">
   Cute little pets that dance to whatever music you are playing.<br>
@@ -46,7 +46,7 @@ Desktop pets are often loved and then closed because they cover games, videos an
 ## Install
 
 1. Open the [latest release](../../releases/latest) and download `LumioBeatPet-1.5.1-windows-amd64.zip`.
-2. Unzip it anywhere and double-click `lumio-beatpet.exe`.
+2. Unzip it anywhere and double-click `beatpet.exe`.
 3. The pet appears at the bottom right and a small cat icon appears in the tray.
 
 No installer, no admin rights, no background services, no network access.
@@ -62,7 +62,7 @@ No installer, no admin rights, no background services, no network access.
 | Drag a pet | Moves it, position is saved |
 | Right-click a pet or the tray icon | Menu: Pause, Pet, Crew, Dance, Size, Hide in full-screen, Click-through, Start with Windows, Quit |
 
-Command line (all optional): `lumio-beatpet.exe --scale 1.4` picks a size for this run, `--export-gif x.gif` writes a demo animation, `--export-sheet x.png` writes a picture of all pets, `--version` prints the version.
+Command line (all optional): `beatpet.exe --scale 1.4` picks a size for this run, `--export-gif x.gif` writes a demo animation, `--export-sheet x.png` writes a picture of all pets, `--version` prints the version.
 
 Settings live in `%AppData%\Lumio\BeatPet\config.json`.
 
@@ -79,7 +79,7 @@ Because it measures the output level, a very low system volume gives a weak sign
 ## Testing and honest limits
 
 - Unit tests cover tempo lock at 80 to 140 BPM, silence, steady tones, and every pet and dance.
-- CI runs `lumio-beatpet.exe --selftest` on a real Windows runner: it opens the real transparent window, feeds it a synthetic beat, cycles every pet, a trio and a dance, and checks that pixels were painted.
+- CI runs `beatpet.exe --selftest` on a real Windows runner: it opens the real transparent window, feeds it a synthetic beat, cycles every pet, a trio and a dance, and checks that pixels were painted.
 - The runner has no speakers, so the live audio meter has been exercised only on paper and in the self-test log, not with real music on a real PC with several monitors. If something is off on your machine, please open an issue.
 - The pictures in this README are drawn by the same renderer the app uses, not screen captures.
 

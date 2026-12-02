@@ -124,3 +124,7 @@ The tray menu shows whether the speaker meter is connected, paused, waiting for 
 Open **Portrait filming stage (9:16)** in the tray menu. Choose pastel, dark, green-screen or transparent, then capture the 360x640 window with your screen recorder or camera. The stage has no buttons, title bar or tray icon inside it. Right-click or use the system tray for controls outside the shot. It does not record or upload video. Transparent capture depends on your recording app; use green-screen/chroma key when it cannot capture window alpha.
 
 The optional captions switch between VIBE CHECK, BEAT DROP and QUIET VIBES. The combo counts detected beats and resets after three seconds without a detected beat, not a daily streak or a scoring guarantee. Choose a different character/plant, dance/mood or crew for a different look. Demo mode is available if you want to test framing before playing music.
+
+---
+
+Made by Lumiocraft - https://github.com/lumiocraft

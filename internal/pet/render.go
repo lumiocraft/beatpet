@@ -15,7 +15,7 @@ const (
 	PetH = 200
 )
 
-// Lumio palette.
+// Warm palette.
 var (
 	cOutline = color.RGBA{0x45, 0x3b, 0x31, 0xff}
 	cWhite   = color.RGBA{0xff, 0xff, 0xff, 0xff}

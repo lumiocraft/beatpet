@@ -64,7 +64,7 @@ No installer, no admin rights, no background services, no network access.
 
 Command line (all optional): `beatpet.exe --scale 1.4` picks a size for this run, `--export-gif x.gif` writes a demo animation, `--export-sheet x.png` writes a picture of all pets, `--version` prints the version.
 
-Settings live in `%AppData%\Lumio\BeatPet\config.json`.
+Settings live in `%AppData%\BeatPet\config.json`.
 
 ## Privacy
 
@@ -94,6 +94,10 @@ sh build.sh          # Linux, macOS, Git Bash
 ```
 
 The result is `dist/beatpet-1.5.1-windows-amd64.zip`. Pure Go, no cgo.
+
+## Upgrading from an older version
+
+Versions before this rename kept their settings in `%AppData%\Lumio\BeatPet` and a startup entry named `LumioBeatPet`. On first start the settings are copied to `%AppData%\BeatPet` and the startup entry is copied to `BeatPet`. Nothing is overwritten and the old settings folder is left in place, so you can delete it once you are happy.
 
 ## License
 

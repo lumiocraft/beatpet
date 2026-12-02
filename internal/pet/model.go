@@ -70,33 +70,33 @@ type Pose struct {
 
 // Scene is a full frame: the pets plus the floating notes.
 type Scene struct {
-	Poses []Pose
-	Notes []Note
-	BeatLevel  float64
-	Col   int     // colour index for the beat notes
-	Zs    float64 // 0..1, sleepy Zs
+	Poses     []Pose
+	Notes     []Note
+	BeatLevel float64
+	Col       int     // colour index for the beat notes
+	Zs        float64 // 0..1, sleepy Zs
 }
 
 // Model is the choreographer. Feed it the detector output each frame.
 type Model struct {
-	rng      *rand.Rand
-	Kinds    []Kind
-	Style    Style // Auto or a fixed dance
-	phase    float64
-	beats    int
-	cur      Style
-	energy   float64
-	beatLevel     float64
-	t        float64
-	notes    []Note
-	col      int
-	blinkIn  float64
-	blinkT   float64
-	silence  float64
-	sleepy   float64
-	petT     float64
-	bpm      float64
-	lastSeen float64
+	rng       *rand.Rand
+	Kinds     []Kind
+	Style     Style // Auto or a fixed dance
+	phase     float64
+	beats     int
+	cur       Style
+	energy    float64
+	beatLevel float64
+	t         float64
+	notes     []Note
+	col       int
+	blinkIn   float64
+	blinkT    float64
+	silence   float64
+	sleepy    float64
+	petT      float64
+	bpm       float64
+	lastSeen  float64
 }
 
 // NewModel returns a model for the given crew (one to three kinds).

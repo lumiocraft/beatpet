@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Settings folder, startup entry and internal names no longer carry the Lumio prefix. Existing settings and the startup entry are copied once on first start (never overwritten, old copy left in place).
+
 ## 1.5.1
 
 - Warm palette restyle: stage backgrounds, outlines, phones and note colors now use cream, coral, leaf, amber and warm browns (no blue, violet or cyan hues). Robot, Ghost, Bunny, Panda and Penguin fur tones warmed.

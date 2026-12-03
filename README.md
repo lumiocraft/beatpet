@@ -45,7 +45,7 @@ Desktop pets are often loved and then closed because they cover games, videos an
 
 ## Install
 
-1. Open the [latest release](../../releases/latest) and download `beatpet-1.5.1-windows-amd64.zip`.
+1. Open the [latest release](../../releases/latest) and download `beatpet-1.5.2-windows-amd64.zip`.
 2. Unzip it anywhere and double-click `beatpet.exe`.
 3. The pet appears at the bottom right and a small cat icon appears in the tray.
 
@@ -93,7 +93,7 @@ sh build.sh          # Linux, macOS, Git Bash
 ./build.ps1          # Windows PowerShell
 ```
 
-The result is `dist/beatpet-1.5.1-windows-amd64.zip`. Pure Go, no cgo.
+The result is `dist/beatpet-1.5.2-windows-amd64.zip`. Pure Go, no cgo.
 
 ## Upgrading from an older version
 
